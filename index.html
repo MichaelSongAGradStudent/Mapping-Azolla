@@ -699,7 +699,11 @@
 
         function drawMarkers(filtered = filteredSamples()) {
           elements.markerLayer.replaceChildren();
-          const radius = Math.max(0.0018, Math.min(0.009, (5 * view.width) / elements.map.clientWidth));
+          const zoomFactor = 1 / view.width;
+          const radiusPixels = Math.max(2, 5 / Math.pow(Math.max(1, zoomFactor), 0.35));
+          const radius = (radiusPixels * view.width) / elements.map.clientWidth;
+          const strokePixels = Math.min(0.75, Math.max(0, (Math.log2(zoomFactor) - 1) * 0.25));
+          const strokeWidth = (view.width * strokePixels) / elements.map.clientWidth;
           for (const sample of filtered) {
             const point = project(sample);
             const marker = document.createElementNS(svgNs, "circle");
@@ -708,7 +712,7 @@
             marker.setAttribute("r", radius);
             marker.setAttribute("fill", colorFor(sample.group));
             marker.setAttribute("stroke", "#fffefa");
-            marker.setAttribute("stroke-width", Math.max(0.0007, (1.5 * view.width) / elements.map.clientWidth));
+            marker.setAttribute("stroke-width", strokeWidth);
             marker.setAttribute("tabindex", "0");
             marker.setAttribute("role", "button");
             marker.setAttribute("aria-label", `${sample.id}: ${sample.group}`);
